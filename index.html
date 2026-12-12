@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>구강안면운동 코치</title>
+  <title>우리집 구강안면운동 코치</title>
   <link rel="stylesheet" href="style.css">
   <!-- 오류를 폰 화면에서 바로 볼 수 있게 하는 표시줄 (가장 먼저 준비) -->
   <script>
@@ -25,6 +25,7 @@
 <body>
   <!-- 1. 시작 화면 -->
   <section id="start" class="screen active">
+    <img class="logo logo-lg" src="logo.png" alt="우리집 데이케어센터">
     <h1 id="appTitle">구강안면운동 코치</h1>
     <p class="safe">🔒 카메라는 기기 안에서만 사용됩니다. 영상은 저장하거나 보내지 않습니다.</p>
     <div id="sidePick" class="side-pick">
@@ -41,6 +42,7 @@
   <!-- 2. 운동 화면 -->
   <section id="exercise" class="screen">
     <header class="ex-head">
+      <img class="logo logo-sm" src="logo.png" alt="우리집 데이케어센터">
       <p id="exStep">운동 1 / 3</p>
       <h2 id="exName">운동 이름</h2>
       <p id="exGuide">안내 문구</p>
@@ -76,8 +78,17 @@
 
   <!-- 3. 결과 화면 -->
   <section id="result" class="screen">
-    <h2 id="cheer">오늘도 해내셨어요</h2>
-    <ul id="resultList" class="result-list"></ul>
+    <div class="result-card">
+      <img class="logo logo-md" src="logo.png" alt="우리집 데이케어센터">
+      <p id="resultDate" class="result-date"></p>
+      <h2 class="result-title">오늘의 운동 기록</h2>
+      <div class="total">
+        <span class="total-label">성공 횟수</span>
+        <span class="total-num"><b id="totalDone">0</b> / <span id="totalGoal">0</span>회</span>
+      </div>
+      <ul id="resultList" class="result-list"></ul>
+      <p id="cheer" class="cheer">오늘도 해내셨어요</p>
+    </div>
 
     <div class="consent">
       <label class="agree"><input id="agree" type="checkbox"> 익명 요약 수치 제출에 동의합니다</label>

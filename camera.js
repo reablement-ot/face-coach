@@ -54,7 +54,7 @@ function applyApp() {
   $("appTitle").textContent = APP.title || "구강안면운동 코치";
   $("cheer").textContent = APP.encourage || "오늘도 해내셨어요";
   if (APP.fontSize) document.documentElement.style.setProperty("--base", `${Number(APP.fontSize)}px`);
-  if (APP.successColor) document.documentElement.style.setProperty("--green", APP.successColor);
+  if (APP.successColor) document.documentElement.style.setProperty("--success", APP.successColor);
 }
 
 // ---------------- 상태 ----------------
@@ -346,13 +346,28 @@ function showResult() {
   phase = "finished";
   $("bigMsg").hidden = true;
   if (stream) stream.getTracks().forEach((tr) => tr.stop());
+  const d = new Date();
+  $("resultDate").textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+  const done = results.reduce((a, r) => a + r.success, 0);
+  const goal = results.reduce((a, r) => a + r.reps, 0);
+  $("totalDone").textContent = done;
+  $("totalGoal").textContent = goal;
   const list = $("resultList");
   list.innerHTML = "";
-  results.forEach((r) => {
+  results.forEach((r, i) => {
     const li = document.createElement("li");
-    li.innerHTML = `<span></span><b></b>`;
-    li.querySelector("span").textContent = r.name;
-    li.querySelector("b").textContent = `${r.success}회`;
+    const full = r.success >= r.reps;
+    li.className = full ? "full" : "";
+    li.innerHTML = `
+      <div class="row"><span class="num"></span><span class="name"></span><span class="badge"></span></div>
+      <div class="bar"><div class="bar-fill"></div></div>
+      <div class="row sub"><span class="cnt"></span><span class="hold"></span></div>`;
+    li.querySelector(".num").textContent = i + 1;
+    li.querySelector(".name").textContent = r.name;
+    li.querySelector(".badge").textContent = full ? "완료" : "다음에 또";
+    li.querySelector(".bar-fill").style.width = `${Math.min(r.success / r.reps, 1) * 100}%`;
+    li.querySelector(".cnt").textContent = `${r.success} / ${r.reps}회`;
+    li.querySelector(".hold").textContent = r.avgHoldSec ? `평균 ${r.avgHoldSec}초 유지` : "";
     list.appendChild(li);
   });
   show("result");
