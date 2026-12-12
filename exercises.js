@@ -7,7 +7,7 @@
 // ---------- 1. 앱 전체 설정 (기획서 1번 앱 이름, 6번 피드백) ----------
 export const APP = {
   title: "우리집 구강안면운동 코치",        // 앱 이름 (기획서 1번)
-  fontSize: 36,                              // 27pt = 36px (NFR-01: 모든 글자 27pt 이상)
+  fontSize: 25,                              // 약 19pt = 25px (NFR-01, v1.3에서 70%로 줄임)
   successText: "와구",                        // 1회 성공 문구 (NFR-02)
   almostText: "에구",                         // 목표에 닿았다가 3초 전에 내려갔을 때 (FR-10)
   successSound: true,                        // 성공 소리 켬 (NFR-02)

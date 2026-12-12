@@ -16,6 +16,7 @@ const COUNTDOWN_MS = 3000;      // 운동 시작 전 준비 시간
 const BETWEEN_MS = 3000;        // 다음 운동으로 넘어가기 전 쉬는 시간
 
 const $ = (id) => document.getElementById(id);
+const round2 = (v) => Math.round(Number(v) * 100) / 100;
 const showError = (msg) => window.__showError(msg);
 
 // ---------------- 설정 확인 ----------------
@@ -69,7 +70,24 @@ let lastFaceT = -1e9;
 let msgUntil = 0;
 const results = [];
 let keyChecked = false;
-let side = null;                // 환측: "left" | "right" (시작 화면에서 선택)
+let side = null;
+const SAVE_KEY = "fc_settings";   // 운동별 목표 수치·유지 시간 (이 기기에만 저장)
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (_) { return {}; }
+}
+function saveOne(name, target, holdSec) {
+  const all = loadSaved();
+  all[name] = { target: round2(target), holdSec };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(all)); } catch (_) { /* 저장 불가 시 이번만 적용 */ }
+}
+function settingsFor(ex) {
+  const s = loadSaved()[ex.name] || {};
+  const target = s.target > 0 && s.target <= 1 ? s.target : ex.target;
+  const holdSec = s.holdSec > 0 ? s.holdSec : ex.holdSec;
+  const relax = ex.relax != null && ex.relax < target ? ex.relax : round2(target * 0.5);
+  return { target, holdSec, relax };
+}                // 환측: "left" | "right" (시작 화면에서 선택)
 
 // key가 { left: "...", right: "..." } 모양이면 고른 환측의 이름을 씁니다.
 const isSideKey = (k) => k && typeof k === "object" && !Array.isArray(k);
@@ -146,7 +164,7 @@ async function loadModel() {
 function startExercise(i) {
   idx = i;
   const ex = EXERCISES[i];
-  cfg = { ...ex, key: keyFor(ex), relax: ex.relax ?? ex.target * 0.5 };
+  cfg = { ...ex, key: keyFor(ex), ...settingsFor(ex) };
   judge = new RepJudge(cfg);
   $("exStep").textContent = `운동 ${i + 1} / ${EXERCISES.length}`;
   $("exName").textContent = ex.name;
@@ -338,7 +356,36 @@ function onTune() {
   cfg.holdSec = Number($("holdSlider").value);
   if (cfg.relax >= cfg.target) cfg.relax = round2(cfg.target * 0.5);
   judge.setConfig(cfg);
+  saveOne(cfg.name, cfg.target, cfg.holdSec);
   updateTunerText();
+}
+
+// ---------------- 목표 수치 설정 (시작 화면) ----------------
+function renderSettings() {
+  const list = $("settingsList");
+  list.innerHTML = "";
+  EXERCISES.forEach((ex) => {
+    const row = document.createElement("div");
+    row.className = "set-row";
+    row.innerHTML = `<span class="set-name"></span>
+      <button type="button" class="set-btn" aria-label="낮추기">−</button>
+      <span class="set-val"></span>
+      <button type="button" class="set-btn" aria-label="높이기">+</button>`;
+    row.querySelector(".set-name").textContent = ex.name;
+    const val = row.querySelector(".set-val");
+    const cur = () => settingsFor(ex);
+    const paint = () => { val.textContent = cur().target.toFixed(2); };
+    const [minus, plus] = row.querySelectorAll(".set-btn");
+    const step = (d) => {
+      const t = Math.min(1, Math.max(0.05, round2(cur().target + d)));
+      saveOne(ex.name, t, cur().holdSec);
+      paint();
+    };
+    minus.addEventListener("click", () => step(-0.02));
+    plus.addEventListener("click", () => step(0.02));
+    paint();
+    list.appendChild(row);
+  });
 }
 
 // ---------------- 결과와 제출 ----------------
@@ -424,7 +471,6 @@ async function submit() {
   }
 }
 
-const round2 = (v) => Math.round(Number(v) * 100) / 100;
 
 // ---------------- 연결 ----------------
 try {
@@ -434,6 +480,11 @@ try {
 }
 applyApp();
 setupSidePick();
+renderSettings();
+$("settingsReset").addEventListener("click", () => {
+  try { localStorage.removeItem(SAVE_KEY); } catch (_) { /* 무시 */ }
+  renderSettings();
+});
 $("startBtn").addEventListener("click", start);
 $("targetSlider").addEventListener("input", onTune);
 $("holdSlider").addEventListener("input", onTune);

@@ -35,6 +35,12 @@
         <button type="button" class="side-btn" data-side="right">오른쪽</button>
       </div>
     </div>
+    <details id="settings" class="settings">
+      <summary>⚙ 목표 수치 설정</summary>
+      <p class="settings-note">운동별 목표 수치를 0.02씩 바꿉니다. 이 기기에 저장되어 다음에도 그대로 씁니다.</p>
+      <div id="settingsList"></div>
+      <button type="button" id="settingsReset" class="small-btn set-reset">처음 값으로 되돌리기</button>
+    </details>
     <button id="startBtn" class="big-btn">시작</button>
     <p class="hint">카카오톡 같은 메신저 안이 아니라 <b>크롬·사파리</b>에서 열어 주세요.</p>
   </section>
@@ -63,7 +69,7 @@
     <p id="countText" class="count-text">성공 0 / 5</p>
 
     <details class="tuner">
-      <summary>목표치 조절 (값 찾기용, 저장되지 않음)</summary>
+      <summary>⚙ 목표 수치 조절 (이 기기에 저장됨)</summary>
       <label>목표 수치 <b id="targetVal">0.50</b>
         <input id="targetSlider" type="range" min="0.05" max="1" step="0.01" value="0.5">
       </label>
