@@ -6,7 +6,7 @@
 
 // ---------- 1. 앱 전체 설정 (기획서 1번 앱 이름, 6번 피드백) ----------
 export const APP = {
-  title: "Aweshome의 구강안면운동 코치",        // 앱 이름 (기획서 1번)
+  title: "Reablement의 구강안면운동 코치",        // 앱 이름 (기획서 1번)
   fontSize: 36,                              // 27pt = 36px (NFR-01: 모든 글자 27pt 이상)
   successText: "와구",                        // 1회 성공 문구 (NFR-02)
   almostText: "에구",                         // 목표에 닿았다가 3초 전에 내려갔을 때 (FR-10)
@@ -18,7 +18,7 @@ export const APP = {
 // ---------- 2. 운동 목록 (요구사항 정의서 FR-02 ~ FR-04) ----------
 //  target  = 3단계에서 잰 내 최대값 × 목표 강도
 //  relax   = 목표의 절반. 이 아래로 내려가야 다음 회를 셉니다 (FR-08)
-//  미소 짓기는 시작 화면에서 고른 환측 쪽 수치만 씁니다 (FR-09).
+//  미소 짓기와 입꼬리 옆으로 당기기는 시작 화면에서 고른 환측 쪽 수치만 씁니다 (FR-09).
 //  key를 { left: "...", right: "..." } 로 적으면 환측에 따라 골라 씁니다.
 
 export const EXERCISES = [
@@ -41,11 +41,11 @@ export const EXERCISES = [
     reps: 3,
   },
   {
-    name: "볼 부풀리기",
-    guide: "볼에 바람을 넣어 부풀리세요",
-    key: "cheekPuff",
-    target: 0.42,          // 최대값 0.6 × 70%
-    relax: 0.21,
+    name: "입꼬리 옆으로 당기기",
+    guide: "약한 쪽으로 입꼬리를 당기세요",
+    key: { left: "mouthLeft", right: "mouthRight" },  // 환측 방향 (FR-09)
+    target: 0.28,          // 추측값 (최대값 0.4 가정 × 70%). 폰에서 다시 재서 고칠 것
+    relax: 0.14,
     holdSec: 3,
     reps: 3,
   },
